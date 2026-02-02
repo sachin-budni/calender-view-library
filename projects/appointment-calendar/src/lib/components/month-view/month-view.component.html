@@ -1,19 +1,17 @@
 <div class="month-view-container">
     <div class="month-calendar-wrapper">
-        <!-- Weekday Header -->
-        <div class="month-header-row">
-            @for (day of dayNames; track day) {
+        <!-- Month Grid -->
+        <div class="month-grid" [class.five-cols]="!showWeekends">
+            <!-- Weekday Header (Sticky) -->
+            @for (day of filteredDayNames; track day) {
             <div class="header-day-name" [class.weekend]="day === 'Sun' || day === 'Sat'">
                 {{ day }}
             </div>
             }
-        </div>
 
-        <!-- Month Grid -->
-        <div class="month-grid">
-            @for (dayObj of calendarData; track $index) {
+            @for (dayObj of filteredCalendarData; track $index) {
             <div class="month-day-cell" [class.other-month]="!dayObj.dayMeta.isCurrentMonth"
-                [class.is-today]="dayObj.dayMeta.isToday">
+                [class.is-today]="dayObj.dayMeta.isToday" (contextmenu)="onRightClick($event, dayObj.dayMeta.date)">
 
                 <!-- Day Number -->
                 <div class="day-number" [class.today-number]="dayObj.dayMeta.isToday">
@@ -23,11 +21,8 @@
                 <!-- Events Container -->
                 <div class="month-events-container">
                     @for (a of getAppointments(dayObj.dayMeta.date); track a.title) {
-                    <div class="month-event-bar" [class.hackathon]="a.title.toLowerCase().includes('hackathon')"
-                        [class.relax]="a.title.toLowerCase().includes('relax')"
-                        [class.gantt]="a.title.toLowerCase().includes('gantt')"
-                        [class.root]="a.title.toLowerCase().includes('root')"
-                        [class.pair]="a.title.toLowerCase().includes('pair')">
+                    <div class="month-event-bar" [style.background-color]="a.color?.secondary"
+                        [style.color]="a.color?.primary" [style.border-left-color]="a.color?.primary">
                         {{ a.title }}
                     </div>
                     }

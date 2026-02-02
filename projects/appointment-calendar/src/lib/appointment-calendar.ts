@@ -1,4 +1,4 @@
-import { Component, Input, signal, computed } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, computed } from '@angular/core';
 import { DayViewComponent } from './components/day-view/day-view.component';
 import { WeekViewComponent } from './components/week-view/week-view.component';
 import { MonthViewComponent } from './components/month-view/month-view.component';
@@ -11,6 +11,10 @@ export interface Appointment {
   time: string;
   startTime: string;
   endTime: string;
+  color?: {
+    primary: string;
+    secondary: string;
+  };
 }
 
 export interface CalendarDay {
@@ -20,15 +24,25 @@ export interface CalendarDay {
   isToday: boolean;
 }
 
+import { EventModalComponent } from './components/event-modal/event-modal.component';
+
 @Component({
   selector: 'ns-appointment-calendar',
   standalone: true,
-  imports: [DayViewComponent, WeekViewComponent, MonthViewComponent, HeaderComponent, SidebarComponent],
+  imports: [DayViewComponent, WeekViewComponent, MonthViewComponent, HeaderComponent, SidebarComponent, EventModalComponent],
   templateUrl: './appointment-calendar.html',
   styleUrl: './appointment-calendar.css'
 })
 export class AppointmentCalendar {
   @Input() appointments: Appointment[] = [];
+  @Output() appointmentCreate = new EventEmitter<Appointment>();
+  showWeekends = signal(true);
+  showSidebar = signal(true);
+
+  // Modal State
+  showModal = signal(false);
+  modalDate = new Date();
+  modalTime = '09:00';
 
   today = new Date();
   viewMode = signal<'month' | 'week' | 'day'>('month');
@@ -39,7 +53,38 @@ export class AppointmentCalendar {
 
   headerTitle = computed(() => {
     const d = this.baseDate();
-    return `${this.monthNames[d.getMonth()]} ${d.getFullYear()}`;
+    const mode = this.viewMode();
+    const year = d.getFullYear();
+    const month = this.monthNames[d.getMonth()];
+
+    if (mode === 'day') {
+      return `${month} ${d.getDate()}, ${year}`;
+    }
+
+    if (mode === 'week') {
+      // Calculate start and end of week
+      const start = new Date(d);
+      start.setDate(d.getDate() - d.getDay()); // Sunday
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6); // Saturday
+
+      const startMonth = this.monthNames[start.getMonth()];
+      const endMonth = this.monthNames[end.getMonth()];
+
+      if (start.getMonth() === end.getMonth()) {
+        return `${startMonth} ${start.getDate()} - ${end.getDate()}, ${year}`;
+      } else {
+        // Cross month
+        const endYear = end.getFullYear();
+        if (year === endYear) {
+          return `${startMonth} ${start.getDate()} - ${endMonth} ${end.getDate()}, ${year}`;
+        }
+        return `${startMonth} ${start.getDate()}, ${year} - ${endMonth} ${end.getDate()}, ${endYear}`;
+      }
+    }
+
+    // Month view default
+    return `${month} ${year}`;
   });
 
   miniMonthHeader = computed(() => {
@@ -140,6 +185,14 @@ export class AppointmentCalendar {
     this.viewMode.set(mode);
   }
 
+  toggleWeekends() {
+    this.showWeekends.update(v => !v);
+  }
+
+  toggleSidebar() {
+    this.showSidebar.update(v => !v);
+  }
+
   handleDateSelect(date: Date) {
     this.baseDate.set(date);
     this.setViewMode('day');
@@ -165,4 +218,60 @@ export class AppointmentCalendar {
     const period = i < 12 ? 'AM' : 'PM';
     return `${hour}:00 ${period}`;
   });
+
+  openCreateModal(event: { date: Date, time?: string }) {
+    const selectedDate = new Date(event.date);
+    const now = new Date();
+
+    if (event.time) {
+      // Parse time string "HH:00 AM/PM" to get specific hour
+      // Standard format in our app is "9:00 AM"
+      const [timePart, period] = event.time.split(' ');
+      let [hours, minutes] = timePart.split(':').map(Number);
+
+      if (period === 'PM' && hours !== 12) hours += 12;
+      if (period === 'AM' && hours === 12) hours = 0;
+
+      selectedDate.setHours(hours, minutes, 0, 0);
+    } else {
+      // If no time specific (Month View), set to end of day? 
+      // Or check simply date. 
+      // User request: "popup should open only after current date and time"
+      // If month view click, usually it implies "start of day" or "selected date".
+      // Let's reset ensure we compare apples to apples.
+      // If clicking a date without time, let's treat it as checking if that DATE is today or future.
+      // If today, check if current time is past... wait. 
+      // If I click today in month view, I should probably be able to add an event for LATER today.
+      // So let's just make sure the Date itself is not yesterday.
+
+      // If I click today, selectedDate is 00:00 today.
+      // now is 14:00 today.
+      // selectedDate < now is true.
+      // So we should relax the check for "Month View" to just dates.
+      const todayZero = new Date(now);
+      todayZero.setHours(0, 0, 0, 0);
+
+      const selectedZero = new Date(selectedDate);
+      selectedZero.setHours(0, 0, 0, 0);
+
+      if (selectedZero < todayZero) return; // Past date
+    }
+
+    // Complete Check
+    if (selectedDate < now) {
+      // Strictly past
+      // Exception: If we just constructed the date from "Day/Week View" click
+      // createEventRequest from those views sends specific hour.
+      return;
+    }
+
+    this.modalDate = event.date;
+    this.modalTime = event.time || '09:00';
+    this.showModal.set(true);
+  }
+
+  onAppointmentSaved(appointment: Appointment) {
+    this.appointmentCreate.emit(appointment);
+    this.showModal.set(false);
+  }
 }

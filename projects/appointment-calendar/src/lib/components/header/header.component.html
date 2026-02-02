@@ -1,10 +1,10 @@
 <header class="calendar-header">
     <div class="header-left">
-        <button class="icon-btn menu-btn">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <circle cx="12" cy="5" r="2" />
-                <circle cx="12" cy="12" r="2" />
-                <circle cx="12" cy="19" r="2" />
+        <button class="icon-btn menu-btn" (click)="onMenuToggle.emit()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
             </svg>
         </button>
         <button class="today-btn" (click)="onToday.emit()">
@@ -32,11 +32,20 @@
     </div>
 
     <div class="header-right">
-        <div class="view-switcher">
-            <button (click)="onViewChange.emit('day')" [class.active]="viewMode==='day'">Day</button>
-            <button (click)="onViewChange.emit('week')" [class.active]="viewMode==='week'">Week</button>
-            <button (click)="onViewChange.emit('month')" [class.active]="viewMode==='month'">Month</button>
-            <button class="agenda-btn">Agenda</button>
+        <div class="header-actions">
+            <div class="toggle-wrapper">
+                <span class="toggle-text">Show weekends</span>
+                <label class="switch">
+                    <input type="checkbox" [checked]="showWeekends" (change)="onToggleWeekends.emit()">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            <div class="view-switcher">
+                <button (click)="onViewChange.emit('day')" [class.active]="viewMode==='day'">Day</button>
+                <button (click)="onViewChange.emit('week')" [class.active]="viewMode==='week'">Week</button>
+                <button (click)="onViewChange.emit('month')" [class.active]="viewMode==='month'">Month</button>
+                <button class="agenda-btn">Agenda</button>
+            </div>
         </div>
     </div>
 </header>

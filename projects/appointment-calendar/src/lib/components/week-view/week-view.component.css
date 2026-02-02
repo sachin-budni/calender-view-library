@@ -1,58 +1,301 @@
-.week-time-grid {
+.week-view-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: white;
+    font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+    /* Clean font */
+    overflow: hidden;
+}
+
+/* --- 1. HEADER ROW --- */
+.week-header-row {
+    display: flex;
+    flex-direction: row;
+    border-bottom: 1px solid #dadce0;
+    flex-shrink: 0;
+
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: white;
+}
+
+.time-header-spacer {
+    width: 80px;
+    /* Increased from 60px */
+    border-right: 1px solid #dadce0;
+    min-width: 80px;
+    background: white;
+}
+
+.header-days-container {
     display: grid;
-    grid-template-columns: 80px repeat(7, 1fr);
-    height: calc(100% - 120px);
+    grid-template-columns: repeat(7, 1fr);
+    flex: 1;
+    background: white;
+}
+
+.header-day-cell {
+    text-align: center;
+    padding: 12px 0;
+    /* More top padding */
+    border-right: 1px solid #dadce0;
+}
+
+.header-day-cell:last-child {
+    border-right: none;
+}
+
+.header-day-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: #70757a;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    /* More spacing */
+}
+
+.header-day-name.weekend {
+    color: #d93025;
+    /* Red for weekends */
+}
+
+.header-day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-size: 24px;
+    color: #3c4043;
+}
+
+.header-day-number.today-number {
+    background-color: #1a73e8;
+    color: white;
+}
+
+/* --- 2. ALL DAY SECTION --- */
+.all-day-row {
+    display: flex;
+    flex-direction: row;
+    border-bottom: 1px solid #dadce0;
+    flex-shrink: 0;
+    min-height: 30px;
+    /* Adjust based on content */
+
+    position: sticky;
+    top: 83px;
+    /* Header height approx */
+    z-index: 10;
+    background: white;
+    box-shadow: 0 2px 2px -2px rgba(0, 0, 0, 0.2);
+}
+
+.all-day-events-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    flex: 1;
+    position: relative;
+    padding-top: 4px;
+    /* Space inside */
+    background: white;
+}
+
+.all-day-bg-cols {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    pointer-events: none;
+}
+
+.all-day-col {
+    border-right: 1px solid #dadce0;
+}
+
+.all-day-col:last-child {
+    border-right: none;
+}
+
+.all-day-event-bar {
+    z-index: 2;
+    margin: 1px 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+/* All Day Colors */
+.all-day-event-bar.hackathon {
+    background-color: #e6f4ea;
+    color: #137333;
+}
+
+.all-day-event-bar.relax {
+    background-color: #fce8e6;
+    color: #c5221f;
+}
+
+/* Spacer for validation */
+.sticky-shadow-spacer {
+    height: 1px;
+}
+
+/* --- 3. SCROLLABLE BODY --- */
+.week-body-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
     position: relative;
 }
 
-/* LEFT TIME COLUMN */
+.week-body-container {
+    display: flex;
+    flex-direction: row;
+    min-height: 1440px;
+    /* 24 hours * 60px */
+}
+
 .time-column {
-    display: grid;
-    grid-template-rows: repeat(24, 60px);
-    border-right: 1px solid var(--border-color);
+    width: 80px;
+    /* Match header width */
+    min-width: 80px;
+    border-right: 1px solid #dadce0;
+    background: white;
 }
 
 .time-label {
-    font-size: 12px;
-    color: var(--text-muted);
+    height: 61px;
+    /* One hour height */
+    position: relative;
     text-align: right;
     padding-right: 8px;
-    transform: translateY(-6px);
+    color: #70757a;
+    font-size: 10px;
+    top: -6px;
+    /* Align text with line */
 }
 
-/* DAY COLUMN */
+.header-days-container.five-cols,
+.all-day-events-grid.five-cols,
+.all-day-bg-cols.five-cols,
+.days-grid.five-cols {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.days-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
 .day-column {
     position: relative;
-    display: grid;
-    grid-template-rows: repeat(24, 60px);
-    border-right: 1px solid #eee;
+    border-right: 1px solid #dadce0;
 }
 
-.day-column.today {
-    background: #f8fbff;
+.day-column:last-child {
+    border-right: none;
 }
 
-/* HOUR GRID LINES */
-.hour-line {
-    border-bottom: 1px solid #f1f3f4;
+/* Grid Lines */
+.hour-cell {
+    height: 60px;
+    border-bottom: 1px solid #dadce0;
+    /* Optional: dashed line for half hour? Image looks solid/light */
 }
 
-/* FULL COLUMN CURRENT TIME LINE */
-.current-time-line-full {
+.hour-cell:last-child {
+    border-bottom: none;
+}
+
+/* Current Time Marker */
+.current-time-marker {
     position: absolute;
     left: 0;
     right: 0;
     height: 2px;
-    background: red;
-    z-index: 5;
+    background-color: #ea4335;
+    z-index: 10;
 }
 
-/* EVENT CARD */
+.current-time-marker::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #ea4335;
+}
+
+/* Timed Events */
 .event-card {
     position: absolute;
-    border-radius: 6px;
-    padding: 4px 6px;
-    font-size: 12px;
-    color: white;
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 10px;
+    /* Small text */
     overflow: hidden;
+    cursor: pointer;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    border-left-width: 3px;
+    border-left-style: solid;
+    line-height: 1.3;
+}
+
+.event-time-txt {
+    font-weight: bold;
+    margin-right: 4px;
+}
+
+.event-title-txt {
+    font-weight: 500;
+}
+
+/* Event Colors from Image */
+/* 'Breakfast' - Orange */
+.event-card.breakfast {
+    background-color: #fef7e0;
+    color: #3c4043;
+    border-left-color: #f9ab00;
+}
+
+/* 'Team Scrum', 'Roadmapping', 'Review' - Blue */
+.event-card.team-scrum,
+.event-card.roadmap,
+.event-card.review,
+.event-card.pair {
+    background-color: #e8f0fe;
+    color: #1967d2;
+    border-left-color: #1967d2;
+}
+
+/* 'Excursion', 'Check-in' - Pink/Red/Orange-ish */
+.event-card.excursion,
+.event-card.check-in {
+    background-color: #fce8e6;
+    color: #c5221f;
+    border-left-color: #c5221f;
+}
+
+/* 'Lunch' - Orange? */
+.event-card.lunch {
+    background-color: #fef7e0;
+    color: #3c4043;
+    border-left-color: #f9ab00;
 }

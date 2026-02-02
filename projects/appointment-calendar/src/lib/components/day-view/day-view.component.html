@@ -1,35 +1,76 @@
 <div class="day-view-container">
-    <div class="day-header-row">
-        @for (day of weekDays; track day) {
-        <div class="header-day-col" [class.active-day]="isSameDate(day, currentDate)">
-            <div class="header-day-name" [class.active-text]="isSameDate(day, currentDate)">
-                {{ day | date:'EEE' }}
-            </div>
-            <div class="header-day-num" [class.active-num]="isSameDate(day, currentDate)">
-                {{ day | date:'d' }}
-            </div>
-        </div>
-        }
-    </div>
-
-    <div class="day-time-grid">
-        @for (time of timeSlots; track time) {
-        <div class="time-slot-row">
-            <div class="time-col">{{ time }}</div>
-            <div class="events-col">
-                @if (isCurrentTimeInSlot(time)) {
-                <div class="current-time-line" [style.top]="getCurrentTimeOffset()"></div>
-                }
-                @for (a of getAppointmentsForDate(currentDate); track a.title) {
-                @if (isAppointmentInSlot(a, time)) {
-                <div class="event-card" [class.hackathon]="a.title.includes('Hackathon')"
-                    [class.relax]="a.title.includes('Relax')" [style]="getEventStyle(a)">
-                    <span class="event-time">{{ a.startTime }} - {{ a.endTime }}</span> {{ a.title }}
+    <div class="day-body-scroll">
+        <!-- 1. Header (Sticky) -->
+        <div class="day-header-row">
+            <div class="time-header-spacer"></div>
+            <div class="header-days-container" [class.five-cols]="!showWeekends">
+                @for (day of weekDays; track day) {
+                <div class="header-day-col" [class.active-day]="isSameDate(day, currentDate)" (click)="onDayClick(day)"
+                    style="cursor: pointer;">
+                    <div class="header-day-name" [class.active-text]="isSameDate(day, currentDate)">
+                        {{ getDayName(day) }}
+                    </div>
+                    <div class="header-day-num" [class.active-num]="isSameDate(day, currentDate)">
+                        {{ getDayNumber(day) }}
+                    </div>
                 </div>
                 }
+            </div>
+        </div>
+
+        <!-- 2. All Day Section (Sticky) -->
+        <div class="all-day-row">
+            <div class="time-header-spacer"></div>
+            <div class="all-day-events-container">
+                <!-- Spanning/All Day Events -->
+                @for (a of allDayEvents; track a.title) {
+                <div class="all-day-event-bar" [class.hackathon]="a.title.toLowerCase().includes('hackathon')"
+                    [style.background-color]="a.color?.secondary" [style.color]="a.color?.primary">
+                    {{ a.title }}
+                </div>
                 }
             </div>
         </div>
-        }
+
+        <div class="sticky-shadow-spacer"></div>
+
+        <!-- 3. Body -->
+        <div class="day-body-container">
+            <!-- Time Column -->
+            <div class="time-column">
+                @for (time of timeSlots; track time) {
+                <div class="time-label">
+                    <span>{{ time.split(':')[0] }}</span>
+                    @if (time.split(' ')[1]) {
+                    <span class="period"> {{ time.split(' ')[1] }}</span>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Single Day Grid -->
+            <div class="day-grid-column">
+                <!-- grid lines -->
+                @for (time of timeSlots; track time) {
+                <div class="hour-cell" (contextmenu)="onRightClick($event, currentDate, time)"></div>
+                }
+
+                <!-- Events -->
+                @for (a of timedEvents; track a.title) {
+                <div class="event-card" [style]="getEventStyle(a)" [style.background-color]="a.color?.secondary"
+                    [style.color]="a.color?.primary" [style.border-left-color]="a.color?.primary">
+                    <div class="event-content">
+                        <span class="event-time-txt">{{ a.startTime }}</span>
+                        <span class="event-title-txt">{{ a.title }}</span>
+                    </div>
+                </div>
+                }
+
+                <!-- Current Time -->
+                @if(isToday(currentDate)) {
+                <div class="current-time-marker" [style.top]="getCurrentTimeOffsetTotal()"></div>
+                }
+            </div>
+        </div>
     </div>
 </div>

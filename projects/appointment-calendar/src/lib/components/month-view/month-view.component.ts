@@ -1,13 +1,12 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { Appointment, CalendarDay } from '../../appointment-calendar';
+import { DatePipe } from '@angular/common';
 
 interface MonthDayObject {
     dayMeta: CalendarDay;
     weekNum: number;
     isFirstOfWeek: boolean;
 }
-
-import { DatePipe } from '@angular/common';
 
 @Component({
     selector: 'ns-month-view',
@@ -21,15 +20,40 @@ export class MonthViewComponent implements OnChanges {
     @Input() calendarDays: CalendarDay[] = [];
     @Input() currentMonth: number = 0;
     @Input() currentYear: number = 0;
+    @Input() showWeekends: boolean = true;
+    @Output() createEventRequest = new EventEmitter<{ date: Date, time?: string }>();
 
     dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     calendarData: MonthDayObject[] = [];
     shortMonthName: string = '';
 
+    filteredDayNames: string[] = [];
+    filteredCalendarData: MonthDayObject[] = [];
+
+    onRightClick(event: MouseEvent, date: Date) {
+        event.preventDefault();
+        this.createEventRequest.emit({ date, time: undefined });
+    }
+    // ...
+
     ngOnChanges(changes: SimpleChanges): void {
         this.generateCalendarData();
         const date = new Date(this.currentYear, this.currentMonth, 1);
         this.shortMonthName = date.toLocaleString('default', { month: 'short' });
+        this.updateFilteredData();
+    }
+
+    private updateFilteredData() {
+        if (!this.showWeekends) {
+            this.filteredDayNames = this.dayNames.filter(d => d !== 'Sun' && d !== 'Sat');
+            this.filteredCalendarData = this.calendarData.filter(d => {
+                const day = d.dayMeta.date.getDay();
+                return day !== 0 && day !== 6;
+            });
+        } else {
+            this.filteredDayNames = [...this.dayNames];
+            this.filteredCalendarData = [...this.calendarData];
+        }
     }
 
     private generateCalendarData() {

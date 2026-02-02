@@ -1,39 +1,87 @@
-<div class="week-time-grid">
+<div class="week-view-container">
+    <!-- Main Scroll Container for everything ensuring alignment -->
+    <div class="week-body-scroll">
 
-    <!-- LEFT TIME LABEL COLUMN -->
-    <div class="time-column">
-        @for (time of timeSlots; track time) {
-        <div class="time-label">{{ time }}</div>
-        }
-    </div>
-
-    <!-- DAY COLUMNS -->
-    @for (day of weekDays; track day) {
-    <div class="day-column" [class.today]="isToday(day)">
-
-        <!-- Hour grid lines -->
-        @for (time of timeSlots; track time) {
-        <div class="hour-line"></div>
-        }
-
-        <!-- Current time red line -->
-        @if (isToday(day)) {
-        <div class="current-time-line-full" [style.top]="getCurrentTimeOffsetTotal()"></div>
-        }
-
-        <!-- EVENTS (absolute inside full column) -->
-        @for (a of getAppointmentsForDate(day); track a.title) {
-        <div class="event-card" [class.hackathon]="a.title.toLowerCase().includes('hackathon')"
-            [class.relax]="a.title.toLowerCase().includes('relax')"
-            [class.gantt]="a.title.toLowerCase().includes('gantt')"
-            [class.root]="a.title.toLowerCase().includes('root')" [class.pair]="a.title.toLowerCase().includes('pair')"
-            [style]="getEventStyle(a)">
-            <span class="event-time">{{ a.startTime }}</span>
-            {{ a.title }}
+        <!-- 1. Header Row (Sticky Top) -->
+        <div class="week-header-row">
+            <div class="time-header-spacer"></div>
+            <div class="header-days-container" [class.five-cols]="!showWeekends">
+                @for (day of filteredWeekDays; track day) {
+                <div class="header-day-cell" (click)="onDayClick(day)" style="cursor: pointer;">
+                    <div class="header-day-name" [class.weekend]="isWeekend(day)">
+                        {{ getDayName(day) }}
+                    </div>
+                    <div class="header-day-number" [class.today-number]="isToday(day)">
+                        {{ getDayNumber(day) }}
+                    </div>
+                </div>
+                }
+            </div>
         </div>
-        }
 
+        <!-- 2. All Day Section (Sticky below Header) -->
+        <div class="all-day-row">
+            <div class="time-header-spacer"></div>
+            <div class="all-day-events-grid" [class.five-cols]="!showWeekends">
+                <!-- Background grid cells for all-day row to match columns -->
+                <div class="all-day-bg-cols" [class.five-cols]="!showWeekends">
+                    @for (d of filteredWeekDays; track d) { <div class="all-day-col"></div> }
+                </div>
+
+                <!-- Spanning Events -->
+                @for (a of getAllDayEventsForWeek(); track a.title) {
+                <div class="all-day-event-bar" [style]="getMultiDayStyle(a)"
+                    [style.background-color]="a.color?.secondary" [style.color]="a.color?.primary">
+                    {{ a.title }}
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- 3. Validation Spacer for Sticky Header shadow/border -->
+        <div class="sticky-shadow-spacer"></div>
+
+        <div class="week-body-container">
+            <!-- Time Column -->
+            <div class="time-column">
+                @for (time of timeSlots; track time) {
+                <div class="time-label">
+                    <!-- time is like "9:00 AM". Split to get "9" and "AM" -->
+                    <span>{{ time.split(':')[0] }}</span>
+                    @if (time.split(' ')[1]) {
+                    <span class="period"> {{ time.split(' ')[1] }}</span>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Days Columns -->
+            <div class="days-grid" [class.five-cols]="!showWeekends">
+                @for (day of filteredWeekDays; track day) {
+                <div class="day-column">
+                    <!-- Hour Grid Lines -->
+                    @for (time of timeSlots; track time) {
+                    <div class="hour-cell" (contextmenu)="onRightClick($event, day, time)"></div>
+                    }
+
+                    <!-- Events -->
+                    @for (a of getTimedAppointmentsForDate(day); track a.title) {
+                    <div class="event-card" [style]="getEventStyle(a)" [style.background-color]="a.color?.secondary"
+                        [style.color]="a.color?.primary" [style.border-left-color]="a.color?.primary">
+                        <div class="event-content">
+                            <span class="event-time-txt">{{ a.startTime }}</span>
+                            <span class="event-title-txt">{{ a.title }}</span>
+                        </div>
+                    </div>
+                    }
+
+                    <!-- Current Time Marker -->
+                    @if(isToday(day)) {
+                    <div class="current-time-marker" [style.top]="getCurrentTimeOffsetTotal()"></div>
+                    }
+                </div>
+                }
+            </div>
+        </div>
     </div>
-    }
-
 </div>

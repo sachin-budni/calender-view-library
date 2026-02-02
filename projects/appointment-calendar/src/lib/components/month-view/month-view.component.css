@@ -15,14 +15,7 @@
 }
 
 /* Header Row */
-.month-header-row {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 1px;
-    background: #e0e0e0;
-    margin-bottom: 0;
-}
-
+/* Header Day Names (Sticky) */
 .header-day-name {
     background: white;
     padding: 0.75rem;
@@ -31,6 +24,13 @@
     font-weight: 600;
     color: #3c4043;
     text-transform: uppercase;
+
+    /* Sticky positioning */
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    /* Ensure bottom border/gap visual consistency */
+    box-shadow: 0 1px 0 #e0e0e0;
 }
 
 .header-day-name.weekend {
@@ -45,6 +45,10 @@
     background: #e0e0e0;
     flex: 1;
     overflow-y: auto;
+}
+
+.month-grid.five-cols {
+    grid-template-columns: repeat(5, 1fr);
 }
 
 .month-day-cell {
