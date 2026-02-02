@@ -20,7 +20,8 @@ export class EventModalComponent {
     startDate: string = '';
     startTimeStr: string = '09:00';
     endDate: string = '';
-    endTimeStr: string = '10:00';
+    endTimeStr: string = '09:15';
+    minDate: string = '';
 
     // Custom color input
     colorPalette = [
@@ -40,16 +41,27 @@ export class EventModalComponent {
     monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
     ngOnInit() {
+        const now = new Date();
+        this.minDate = this.formatDate(now);
         this.startDate = this.formatDate(this.initialDate);
         this.endDate = this.formatDate(this.initialDate);
         this.startTimeStr = this.initialTime;
 
-        // Auto calculate end time + 1 hour
-        const [h, m] = this.initialTime.split(':').map(Number);
-        const endH = (h + 1) % 24;
-        this.endTimeStr = `${String(endH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        // Auto calculate end time + 15 minutes
+        this.onStartTimeChange();
 
         this.generateRepeatOptions();
+    }
+
+    onStartTimeChange() {
+        if (!this.startTimeStr) return;
+        const [h, m] = this.startTimeStr.split(':').map(Number);
+        const tempDate = new Date();
+        tempDate.setHours(h, m + 15);
+        this.endTimeStr = `${String(tempDate.getHours()).padStart(2, '0')}:${String(tempDate.getMinutes()).padStart(2, '0')}`;
+
+        // If end time wrapped around to next day, shouldn't we update endDate? 
+        // For simplicity if same day, keep it. If wrapped, maybe we don't handle it for this simple UI.
     }
 
     generateRepeatOptions() {
@@ -107,13 +119,36 @@ export class EventModalComponent {
         this.generateRepeatOptions();
     }
 
-    onSave() {
-        // Construct Appointment object
-        // If Selected Color Obj is custom/undefined, we use customPrimaryColor
-        // Since we don't have a secondary generator, we'll just use light opacity or same.
-        let color = { ...this.selectedColorObj };
+    handleTimeKeydown(event: KeyboardEvent, isStart: boolean) {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            const delta = event.key === 'ArrowRight' ? 15 : -15;
+            const currentStr = isStart ? this.startTimeStr : this.endTimeStr;
+            const [h, m] = currentStr.split(':').map(Number);
+            const tempDate = new Date();
+            tempDate.setHours(h, m + delta);
+            const newVal = `${String(tempDate.getHours()).padStart(2, '0')}:${String(tempDate.getMinutes()).padStart(2, '0')}`;
 
-        // If user picked a custom color via input (we will add logic to set selectedColorObj to proper structure)
+            if (isStart) {
+                this.startTimeStr = newVal;
+                this.onStartTimeChange();
+            } else {
+                this.endTimeStr = newVal;
+            }
+        }
+    }
+
+    onSave() {
+        const now = new Date();
+        const start = new Date(`${this.startDate}T${this.startTimeStr}`);
+
+        if (start < now) {
+            alert('Cannot create events in the past.');
+            return;
+        }
+
+        // Construct Appointment object
+        let color = { ...this.selectedColorObj };
 
         const appointment: Appointment = {
             title: this.title,

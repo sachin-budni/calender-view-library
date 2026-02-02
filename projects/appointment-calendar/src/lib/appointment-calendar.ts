@@ -35,8 +35,21 @@ import { EventModalComponent } from './components/event-modal/event-modal.compon
 })
 export class AppointmentCalendar {
   @Input() appointments: Appointment[] = [];
+  @Input() set showWeekends(value: boolean) {
+    this._showWeekends.set(value);
+  }
+  get showWeekends() { return this._showWeekends(); }
+
+  @Input() set viewMode(value: 'month' | 'week' | 'day') {
+    this._viewMode.set(value);
+  }
+  get viewMode() { return this._viewMode(); }
+
   @Output() appointmentCreate = new EventEmitter<Appointment>();
-  showWeekends = signal(true);
+  @Output() viewModeChange = new EventEmitter<'month' | 'week' | 'day'>();
+  @Output() showWeekendsChange = new EventEmitter<boolean>();
+
+  _showWeekends = signal(true);
   showSidebar = signal(true);
 
   // Modal State
@@ -45,7 +58,7 @@ export class AppointmentCalendar {
   modalTime = '09:00';
 
   today = new Date();
-  viewMode = signal<'month' | 'week' | 'day'>('month');
+  _viewMode = signal<'month' | 'week' | 'day'>('month');
   baseDate = signal(new Date());
 
   monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -53,7 +66,7 @@ export class AppointmentCalendar {
 
   headerTitle = computed(() => {
     const d = this.baseDate();
-    const mode = this.viewMode();
+    const mode = this._viewMode();
     const year = d.getFullYear();
     const month = this.monthNames[d.getMonth()];
 
@@ -156,20 +169,40 @@ export class AppointmentCalendar {
 
   prev() {
     this.baseDate.update(d => {
+      if (this._viewMode() === 'month') return new Date(d.getFullYear(), d.getMonth() - 1, 1);
+
       const next = new Date(d);
-      if (this.viewMode() === 'month') return new Date(d.getFullYear(), d.getMonth() - 1, 1);
-      if (this.viewMode() === 'week') next.setDate(d.getDate() - 7);
-      else next.setDate(d.getDate() - 1);
+      if (this._viewMode() === 'week') {
+        next.setDate(d.getDate() - 7);
+      } else {
+        // Day view
+        const day = d.getDay();
+        if (!this._showWeekends() && day === 1) { // 1 = Monday
+          next.setDate(d.getDate() - 3); // Jump to Friday
+        } else {
+          next.setDate(d.getDate() - 1);
+        }
+      }
       return next;
     });
   }
 
   next() {
     this.baseDate.update(d => {
+      if (this._viewMode() === 'month') return new Date(d.getFullYear(), d.getMonth() + 1, 1);
+
       const next = new Date(d);
-      if (this.viewMode() === 'month') return new Date(d.getFullYear(), d.getMonth() + 1, 1);
-      if (this.viewMode() === 'week') next.setDate(d.getDate() + 7);
-      else next.setDate(d.getDate() + 1);
+      if (this._viewMode() === 'week') {
+        next.setDate(d.getDate() + 7);
+      } else {
+        // Day view
+        const day = d.getDay();
+        if (!this._showWeekends() && day === 5) { // 5 = Friday
+          next.setDate(d.getDate() + 3); // Jump to Monday
+        } else {
+          next.setDate(d.getDate() + 1);
+        }
+      }
       return next;
     });
   }
@@ -177,16 +210,19 @@ export class AppointmentCalendar {
   // Correction for the next() method in writes:
   // if day view, next day is +1.
 
-  setDayView() { this.viewMode.set('day'); }
-  setWeekView() { this.viewMode.set('week'); }
-  setMonthView() { this.viewMode.set('month'); }
+  setDayView() { this.setViewMode('day'); }
+  setWeekView() { this.setViewMode('week'); }
+  setMonthView() { this.setViewMode('month'); }
 
   setViewMode(mode: 'day' | 'week' | 'month') {
-    this.viewMode.set(mode);
+    this._viewMode.set(mode);
+    this.viewModeChange.emit(mode);
   }
 
   toggleWeekends() {
-    this.showWeekends.update(v => !v);
+    const newVal = !this._showWeekends();
+    this._showWeekends.set(newVal);
+    this.showWeekendsChange.emit(newVal);
   }
 
   toggleSidebar() {
