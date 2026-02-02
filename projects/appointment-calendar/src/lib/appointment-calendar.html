@@ -1,0 +1,26 @@
+<div class="calendar-layout">
+    <ns-calendar-header [title]="headerTitle()" [viewMode]="viewMode()" (onToday)="resetToToday()" (onPrev)="prev()"
+        (onNext)="next()" (onViewChange)="setViewMode($event)">
+    </ns-calendar-header>
+
+    <div class="main-container">
+        <ns-calendar-sidebar [miniMonthTitle]="miniMonthHeader()" [miniCalendarDays]="miniCalendarDays()"
+            [currentMonth]="currentMonth()" [currentYear]="currentYear()" (onPrevMini)="prev()" (onNextMini)="next()"
+            (onPrevYear)="prevYear()" (onNextYear)="nextYear()" (onDateSelect)="handleDateSelect($event)">
+        </ns-calendar-sidebar>
+
+        <main class="view-content">
+            @if (viewMode() === 'day') {
+            <ns-day-view [appointments]="appointments" [timeSlots]="timeSlots" [currentDate]="baseDate()"></ns-day-view>
+            }
+            @if (viewMode() === 'week') {
+            <ns-week-view [appointments]="appointments" [timeSlots]="timeSlots" [weekDays]="weekDays()"></ns-week-view>
+            }
+            @if (viewMode() === 'month') {
+            <ns-month-view [appointments]="appointments" [calendarDays]="calendarDays()" [currentMonth]="currentMonth()"
+                [currentYear]="currentYear()">
+            </ns-month-view>
+            }
+        </main>
+    </div>
+</div>

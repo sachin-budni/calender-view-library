@@ -1,0 +1,168 @@
+import { Component, Input, signal, computed } from '@angular/core';
+import { DayViewComponent } from './components/day-view/day-view.component';
+import { WeekViewComponent } from './components/week-view/week-view.component';
+import { MonthViewComponent } from './components/month-view/month-view.component';
+import { HeaderComponent } from './components/header/header.component';
+import { SidebarComponent } from './components/sidebar/sidebar.component';
+
+export interface Appointment {
+  date: string;
+  title: string;
+  time: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface CalendarDay {
+  date: Date;
+  day: number;
+  isCurrentMonth: boolean;
+  isToday: boolean;
+}
+
+@Component({
+  selector: 'ns-appointment-calendar',
+  standalone: true,
+  imports: [DayViewComponent, WeekViewComponent, MonthViewComponent, HeaderComponent, SidebarComponent],
+  templateUrl: './appointment-calendar.html',
+  styleUrl: './appointment-calendar.css'
+})
+export class AppointmentCalendar {
+  @Input() appointments: Appointment[] = [];
+
+  today = new Date();
+  viewMode = signal<'month' | 'week' | 'day'>('month');
+  baseDate = signal(new Date());
+
+  monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'];
+
+  headerTitle = computed(() => {
+    const d = this.baseDate();
+    return `${this.monthNames[d.getMonth()]} ${d.getFullYear()}`;
+  });
+
+  miniMonthHeader = computed(() => {
+    const d = this.baseDate();
+    return `${this.monthNames[d.getMonth()]} ${d.getFullYear()}`;
+  });
+
+  /* COMMON LOGIC */
+  currentMonth = computed(() => this.baseDate().getMonth());
+  currentYear = computed(() => this.baseDate().getFullYear());
+
+  calendarDays = computed(() => {
+    const d = this.baseDate();
+    const year = d.getFullYear();
+    const month = d.getMonth();
+
+    // First day of the month
+    const firstDayOfMonth = new Date(year, month, 1);
+    const dayOfWeek = firstDayOfMonth.getDay(); // 0 (Sun) - 6 (Sat)
+
+    // Calculate start date (go back to Sunday)
+    const startDate = new Date(firstDayOfMonth);
+    startDate.setDate(startDate.getDate() - dayOfWeek);
+
+    const days: CalendarDay[] = [];
+    const todayStr = new Date().toDateString();
+
+    // Generate days until the end of the last week of the month
+    const lastDayOfMonth = new Date(year, month + 1, 0);
+    const endDayOfWeek = lastDayOfMonth.getDay(); // 0 (Sun) - 6 (Sat)
+    const daysToAdd = 6 - endDayOfWeek; // Days to reach Saturday
+
+    // Total days needed: days in month + days before start + days after end
+    // Actually simpler: iterate from startDate until we pass the calculated end date
+    const endDate = new Date(lastDayOfMonth);
+    endDate.setDate(endDate.getDate() + daysToAdd);
+
+    // Loop until we reach the day AFTER endDate
+    const currentIterDate = new Date(startDate);
+    while (currentIterDate <= endDate) {
+      const date = new Date(currentIterDate);
+
+      days.push({
+        date: date,
+        day: date.getDate(),
+        isCurrentMonth: date.getMonth() === month,
+        isToday: date.toDateString() === todayStr
+      });
+
+      currentIterDate.setDate(currentIterDate.getDate() + 1);
+    }
+
+    return days;
+  });
+
+  miniCalendarDays = computed(() => this.calendarDays());
+
+  resetToToday() {
+    this.baseDate.set(new Date());
+  }
+
+  prevYear() {
+    this.baseDate.update(d => new Date(d.getFullYear() - 1, d.getMonth(), 1));
+  }
+
+  nextYear() {
+    this.baseDate.update(d => new Date(d.getFullYear() + 1, d.getMonth(), 1));
+  }
+
+  prev() {
+    this.baseDate.update(d => {
+      const next = new Date(d);
+      if (this.viewMode() === 'month') return new Date(d.getFullYear(), d.getMonth() - 1, 1);
+      if (this.viewMode() === 'week') next.setDate(d.getDate() - 7);
+      else next.setDate(d.getDate() - 1);
+      return next;
+    });
+  }
+
+  next() {
+    this.baseDate.update(d => {
+      const next = new Date(d);
+      if (this.viewMode() === 'month') return new Date(d.getFullYear(), d.getMonth() + 1, 1);
+      if (this.viewMode() === 'week') next.setDate(d.getDate() + 7);
+      else next.setDate(d.getDate() + 1);
+      return next;
+    });
+  }
+
+  // Correction for the next() method in writes:
+  // if day view, next day is +1.
+
+  setDayView() { this.viewMode.set('day'); }
+  setWeekView() { this.viewMode.set('week'); }
+  setMonthView() { this.viewMode.set('month'); }
+
+  setViewMode(mode: 'day' | 'week' | 'month') {
+    this.viewMode.set(mode);
+  }
+
+  handleDateSelect(date: Date) {
+    this.baseDate.set(date);
+    this.setViewMode('day');
+  }
+
+  startOfWeek = computed(() => {
+    const d = new Date(this.baseDate());
+    d.setDate(d.getDate() - d.getDay());
+    return d;
+  });
+
+  weekDays = computed(() => {
+    const start = this.startOfWeek();
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      return d;
+    });
+  });
+
+  timeSlots = Array.from({ length: 24 }, (_, i) => {
+    const hour = i === 0 || i === 12 ? 12 : i % 12;
+    const period = i < 12 ? 'AM' : 'PM';
+    return `${hour}:00 ${period}`;
+  });
+}

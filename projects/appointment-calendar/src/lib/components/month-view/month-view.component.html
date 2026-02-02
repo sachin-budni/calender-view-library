@@ -1,0 +1,39 @@
+<div class="month-view-container">
+    <div class="month-calendar-wrapper">
+        <!-- Weekday Header -->
+        <div class="month-header-row">
+            @for (day of dayNames; track day) {
+            <div class="header-day-name" [class.weekend]="day === 'Sun' || day === 'Sat'">
+                {{ day }}
+            </div>
+            }
+        </div>
+
+        <!-- Month Grid -->
+        <div class="month-grid">
+            @for (dayObj of calendarData; track $index) {
+            <div class="month-day-cell" [class.other-month]="!dayObj.dayMeta.isCurrentMonth"
+                [class.is-today]="dayObj.dayMeta.isToday">
+
+                <!-- Day Number -->
+                <div class="day-number" [class.today-number]="dayObj.dayMeta.isToday">
+                    {{ dayObj.dayMeta.day }}
+                </div>
+
+                <!-- Events Container -->
+                <div class="month-events-container">
+                    @for (a of getAppointments(dayObj.dayMeta.date); track a.title) {
+                    <div class="month-event-bar" [class.hackathon]="a.title.toLowerCase().includes('hackathon')"
+                        [class.relax]="a.title.toLowerCase().includes('relax')"
+                        [class.gantt]="a.title.toLowerCase().includes('gantt')"
+                        [class.root]="a.title.toLowerCase().includes('root')"
+                        [class.pair]="a.title.toLowerCase().includes('pair')">
+                        {{ a.title }}
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>

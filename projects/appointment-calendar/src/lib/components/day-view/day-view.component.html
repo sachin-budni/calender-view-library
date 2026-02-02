@@ -1,0 +1,35 @@
+<div class="day-view-container">
+    <div class="day-header-row">
+        @for (day of weekDays; track day) {
+        <div class="header-day-col" [class.active-day]="isSameDate(day, currentDate)">
+            <div class="header-day-name" [class.active-text]="isSameDate(day, currentDate)">
+                {{ day | date:'EEE' }}
+            </div>
+            <div class="header-day-num" [class.active-num]="isSameDate(day, currentDate)">
+                {{ day | date:'d' }}
+            </div>
+        </div>
+        }
+    </div>
+
+    <div class="day-time-grid">
+        @for (time of timeSlots; track time) {
+        <div class="time-slot-row">
+            <div class="time-col">{{ time }}</div>
+            <div class="events-col">
+                @if (isCurrentTimeInSlot(time)) {
+                <div class="current-time-line" [style.top]="getCurrentTimeOffset()"></div>
+                }
+                @for (a of getAppointmentsForDate(currentDate); track a.title) {
+                @if (isAppointmentInSlot(a, time)) {
+                <div class="event-card" [class.hackathon]="a.title.includes('Hackathon')"
+                    [class.relax]="a.title.includes('Relax')" [style]="getEventStyle(a)">
+                    <span class="event-time">{{ a.startTime }} - {{ a.endTime }}</span> {{ a.title }}
+                </div>
+                }
+                }
+            </div>
+        </div>
+        }
+    </div>
+</div>

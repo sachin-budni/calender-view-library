@@ -1,0 +1,142 @@
+.day-view-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+}
+
+/* Header Row */
+.day-header-row {
+  display: flex;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 1rem;
+  padding-left: 60px;
+  /* Align with content area */
+}
+
+.header-day-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.7;
+}
+
+.header-day-col.active-day {
+  opacity: 1;
+}
+
+.header-day-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #70757a;
+  text-transform: uppercase;
+}
+
+.header-day-num {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #3c4043;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.active-text {
+  color: #1967d2;
+  font-weight: 600;
+}
+
+.active-num {
+  background-color: #1a73e8;
+  color: white;
+}
+
+/* Time Grid */
+.day-time-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.time-slot-row {
+  display: flex;
+  min-height: 60px;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+.time-col {
+  width: 60px;
+  text-align: right;
+  padding-right: 12px;
+  font-size: 0.75rem;
+  color: #70757a;
+  font-weight: 500;
+  transform: translateY(-50%);
+  /* Center label on the line */
+  margin-top: -1px;
+  /* Slight tweak for precise alignment */
+}
+
+.events-col {
+  flex: 1;
+  position: relative;
+  padding: 2px 0;
+}
+
+/* Event Cards */
+.event-card {
+  font-size: 0.7rem;
+  font-weight: 500;
+  background: var(--apt-bg);
+  color: var(--apt-text);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 3px solid var(--primary);
+  animation: slideIn 0.3s ease-out;
+  z-index: 5;
+  /* Ensure above grid lines */
+}
+
+.event-card.hackathon {
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.event-card.relax {
+  background: #fce8e6;
+  color: #c5221f;
+}
+
+.event-time {
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.current-time-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-top: 2px solid #ea4335;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.current-time-line::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  background: #ea4335;
+  border-radius: 50%;
+}

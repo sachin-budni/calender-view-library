@@ -1,0 +1,42 @@
+<header class="calendar-header">
+    <div class="header-left">
+        <button class="icon-btn menu-btn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="5" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="12" cy="19" r="2" />
+            </svg>
+        </button>
+        <button class="today-btn" (click)="onToday.emit()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            Today
+        </button>
+        <div class="nav-arrows">
+            <button (click)="onPrev.emit()" class="nav-arrow">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <button (click)="onNext.emit()" class="nav-arrow">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
+        <h1 class="header-title">{{ title }}</h1>
+    </div>
+
+    <div class="header-right">
+        <div class="view-switcher">
+            <button (click)="onViewChange.emit('day')" [class.active]="viewMode==='day'">Day</button>
+            <button (click)="onViewChange.emit('week')" [class.active]="viewMode==='week'">Week</button>
+            <button (click)="onViewChange.emit('month')" [class.active]="viewMode==='month'">Month</button>
+            <button class="agenda-btn">Agenda</button>
+        </div>
+    </div>
+</header>

@@ -1,0 +1,39 @@
+<div class="week-time-grid">
+
+    <!-- LEFT TIME LABEL COLUMN -->
+    <div class="time-column">
+        @for (time of timeSlots; track time) {
+        <div class="time-label">{{ time }}</div>
+        }
+    </div>
+
+    <!-- DAY COLUMNS -->
+    @for (day of weekDays; track day) {
+    <div class="day-column" [class.today]="isToday(day)">
+
+        <!-- Hour grid lines -->
+        @for (time of timeSlots; track time) {
+        <div class="hour-line"></div>
+        }
+
+        <!-- Current time red line -->
+        @if (isToday(day)) {
+        <div class="current-time-line-full" [style.top]="getCurrentTimeOffsetTotal()"></div>
+        }
+
+        <!-- EVENTS (absolute inside full column) -->
+        @for (a of getAppointmentsForDate(day); track a.title) {
+        <div class="event-card" [class.hackathon]="a.title.toLowerCase().includes('hackathon')"
+            [class.relax]="a.title.toLowerCase().includes('relax')"
+            [class.gantt]="a.title.toLowerCase().includes('gantt')"
+            [class.root]="a.title.toLowerCase().includes('root')" [class.pair]="a.title.toLowerCase().includes('pair')"
+            [style]="getEventStyle(a)">
+            <span class="event-time">{{ a.startTime }}</span>
+            {{ a.title }}
+        </div>
+        }
+
+    </div>
+    }
+
+</div>

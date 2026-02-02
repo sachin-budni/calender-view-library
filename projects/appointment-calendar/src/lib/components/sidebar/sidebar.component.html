@@ -1,0 +1,57 @@
+<aside class="calendar-sidebar">
+    <!-- Mini Calendar Section -->
+    <div class="mini-calendar-container">
+        <div class="mini-header">
+            <h2 class="mini-title">{{ miniMonthTitle }}</h2>
+            <div class="mini-nav-controls">
+                <button (click)="onPrevYear.emit()" class="mini-nav-btn" title="Previous year">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="11 17 6 12 11 7"></polyline>
+                        <polyline points="18 17 13 12 18 7"></polyline>
+                    </svg>
+                </button>
+                <button (click)="onPrevMini.emit()" class="mini-nav-btn" title="Previous month">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <button (click)="onNextMini.emit()" class="mini-nav-btn" title="Next month">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+                <button (click)="onNextYear.emit()" class="mini-nav-btn" title="Next year">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="13 17 18 12 13 7"></polyline>
+                        <polyline points="6 17 11 12 6 7"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Weekday Header (Strictly Horizontal) -->
+        <div class="mini-weekday-row">
+            @for (day of ['S','M','T','W','T','F','S']; track $index) {
+            <div class="mini-weekday">{{ day }}</div>
+            }
+        </div>
+
+        <!-- Days Grid (Strictly Horizontal) -->
+        <div class="mini-days-row">
+            @for (d of miniCalendarDays; track $index) {
+            <div class="mini-day-cell">
+                <button [class.mini-day-btn]="true" [class.mini-empty]="!d.isCurrentMonth"
+                    [class.mini-today]="d.isToday" (click)="onDateSelect.emit(d.date)">
+                    {{ d.day }}
+                </button>
+            </div>
+            }
+        </div>
+    </div>
+
+
+</aside>
